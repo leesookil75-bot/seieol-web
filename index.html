@@ -153,6 +153,26 @@
     .disc th,.disc td{padding:12px 9px;font-size:14px;}
     .hero h1{font-size:25px;}
   }
+  /* 클린매니저 설치 팝업 (신규 입사자 안내) */
+  .cmpop-ov{position:fixed;inset:0;background:rgba(18,28,38,.55);display:none;align-items:center;justify-content:center;z-index:300;padding:18px;}
+  .cmpop-ov.on{display:flex;}
+  .cmpop{background:#fff;width:100%;max-width:420px;border-radius:18px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,.3);position:relative;animation:cmpop-in .25s ease;}
+  @keyframes cmpop-in{from{transform:translateY(18px);opacity:0;}to{transform:none;opacity:1;}}
+  .cmpop-head{background:linear-gradient(135deg,#293990,#2F6FB3);color:#fff;padding:24px 24px 22px;}
+  .cmpop-badge{display:inline-block;background:rgba(255,255,255,.18);font-size:12px;font-weight:800;letter-spacing:1px;padding:4px 11px;border-radius:20px;margin-bottom:12px;}
+  .cmpop-head h3{font-size:21px;font-weight:800;letter-spacing:-.4px;line-height:1.35;}
+  .cmpop-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border:none;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;font-size:18px;line-height:1;cursor:pointer;}
+  .cmpop-x:hover{background:rgba(255,255,255,.3);}
+  .cmpop-body{padding:22px 24px 24px;}
+  .cmpop-body p{font-size:15px;color:#46615A;line-height:1.7;}
+  .cmpop-list{list-style:none;margin:14px 0 4px;}
+  .cmpop-list li{position:relative;padding-left:22px;margin:7px 0;font-size:14.5px;color:#54706A;}
+  .cmpop-list li:before{content:"";position:absolute;left:3px;top:9px;width:7px;height:7px;border-radius:2px;background:#2E9E6B;}
+  .cmpop-install{display:block;text-align:center;background:#2E9E6B;color:#fff!important;font-weight:800;font-size:16px;padding:15px;border-radius:12px;margin-top:20px;box-shadow:0 6px 18px rgba(46,158,107,.28);}
+  .cmpop-install:hover{background:#25875a;}
+  .cmpop-foot{display:flex;align-items:center;justify-content:space-between;margin-top:14px;}
+  .cmpop-later,.cmpop-never{background:none;border:none;color:#8aa;font-size:13.5px;cursor:pointer;padding:6px 2px;}
+  .cmpop-never:hover,.cmpop-later:hover{color:#546E7A;text-decoration:underline;}
 </style>
 </head>
 <body>
@@ -360,11 +380,55 @@
   <div class="copy">&copy; 2026 주식회사 세얼환경. All rights reserved.</div>
 </div></footer>
 
+<!-- 클린매니저 설치 팝업 (신규 입사자) -->
+<div class="cmpop-ov" id="cmpop" role="dialog" aria-modal="true" aria-labelledby="cmpopTitle">
+  <div class="cmpop">
+    <button class="cmpop-x" id="cmpopClose" type="button" aria-label="닫기">&times;</button>
+    <div class="cmpop-head">
+      <span class="cmpop-badge">신규 입사 직원 안내</span>
+      <h3 id="cmpopTitle">현장 근무 앱 <b>‘클린매니저’</b>를 설치하세요</h3>
+    </div>
+    <div class="cmpop-body">
+      <p>세얼환경에 입사하셨나요? 근무에 필요한 직원용 앱 <b>클린매니저</b>를 휴대폰에 설치해 주세요.</p>
+      <ul class="cmpop-list">
+        <li>QR 출퇴근 기록</li>
+        <li>작업 전 안전점검</li>
+        <li>일일 차량 배치 · 운행일지 확인</li>
+      </ul>
+      <a class="cmpop-install" id="cmpopInstall" href="https://clean-manager-mu.vercel.app/install" target="_blank" rel="noopener">📲 클린매니저 설치하기 &rarr;</a>
+      <div class="cmpop-foot">
+        <button class="cmpop-later" id="cmpopLater" type="button">나중에 하기</button>
+        <button class="cmpop-never" id="cmpopNever" type="button">다시 보지 않기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
   // 모바일 햄버거 메뉴 토글
   var hb=document.getElementById('hamburger'), mn=document.getElementById('menu');
   hb.addEventListener('click',function(){ mn.classList.toggle('open'); });
   mn.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',function(){ mn.classList.remove('open'); }); });
+
+  // 클린매니저 설치 팝업 — 접속 시 1회 노출, '다시 보지 않기' 기억(localStorage)
+  (function(){
+    var KEY='cm_install_popup_dismissed_v1';
+    var ov=document.getElementById('cmpop');
+    if(!ov) return;
+    function dismissed(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+    function remember(){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+    function show(){ ov.classList.add('on'); }
+    function hide(){ ov.classList.remove('on'); }
+    if(!dismissed()){ setTimeout(show, 1200); }
+    document.getElementById('cmpopClose').addEventListener('click', hide);
+    document.getElementById('cmpopLater').addEventListener('click', hide);
+    document.getElementById('cmpopNever').addEventListener('click', function(){ remember(); hide(); });
+    // 설치 버튼을 누르면(설치 페이지로 이동) 다음부터 다시 띄우지 않음
+    document.getElementById('cmpopInstall').addEventListener('click', remember);
+    // 배경 클릭·Esc로 닫기
+    ov.addEventListener('click', function(e){ if(e.target===ov) hide(); });
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') hide(); });
+  })();
 </script>
 </body>
 </html>
